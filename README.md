@@ -1,9 +1,7 @@
 # monkeytype
 
-In depth analysis and modeling of personal typing test data from
-[monkeytype](<https://monkeytype.com/>)
-with an interactive streamlit
-[jbreffle.github.io/monkeytype-app](<https://monkeytype-analysis.streamlit.app/>).
+Explore personal [Monkeytype](https://monkeytype.com/) test results in the
+[interactive analysis app](https://blog.jbreffle.workers.dev/apps/monkeytype/).
 
 ## Usage notes for local development
 
@@ -38,7 +36,15 @@ private data token as the `MT_GITHUB_TOKEN` repository secret. The
 uv run python scripts/build_static.py --allow-download --strict-data
 ```
 
-`dist/` is generated output and remains ignored by git.
+The [old project link](https://jbreffle.github.io/monkeytype-analysis/)
+redirects to the live app. The workflow keeps the original HTML as
+`app-index.txt` alongside the assets and data for import into the website.
+The local `dist/` remains a standalone app and is ignored by Git.
+
+Edits confined to this README, the redirect or its workflow skip automatic
+publication. To update just the interface without fetching private exports,
+run **Static Pages** manually and select **Republish the interface with
+the existing public JSON files**.
 
 ## Notebooks
 

@@ -2,8 +2,17 @@ name: Static Pages
 
 on:
   workflow_dispatch:
+    inputs:
+      reuse_published_data:
+        description: Republish the interface with the existing public JSON files
+        type: boolean
+        default: false
   push:
     branches: ["main"]
+    paths-ignore:
+      - README.md
+      - .github/pages/**
+      - .github/workflows/pages.yml
 
 permissions:
   contents: read
@@ -24,10 +33,26 @@ jobs:
         run: uv python install 3.12
       - name: Install dependencies
         run: uv sync --frozen
+      - name: Reuse the current public data without downloading private exports
+        if: inputs.reuse_published_data
+        run: |
+          uv run python scripts/build_static.py
+          for file in home trial_difficulty model simulations manifest; do
+            curl --fail --silent --show-error --retry 3 --max-time 60 \
+              "https://jbreffle.github.io/monkeytype-analysis/data/$file.json" \
+              -o "dist/data/$file.json"
+            jq -e 'type == "object"' "dist/data/$file.json" >/dev/null
+          done
+          jq -e '.typing_data_available and .model_data_available and .typing_trial_count > 0' dist/data/manifest.json
       - name: Build static app
+        if: ${{ !inputs.reuse_published_data }}
         run: uv run python scripts/build_static.py --allow-download --strict-data
         env:
           GITHUB_TOKEN: ${{ secrets.MT_GITHUB_TOKEN }}
+      - name: Keep the build available and send visitors to the live app
+        run: |
+          mv dist/index.html dist/app-index.txt
+          cp .github/pages/index.html dist/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
